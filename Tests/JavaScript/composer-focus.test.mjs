@@ -7,19 +7,34 @@ test('composer focus and repeated taps notify the host without sending draft tex
   const html = readFileSync(new URL('../../Sources/CaylexChat/Resources/index.html', import.meta.url), 'utf8');
   const handlers = {};
   const messages = [];
-  const chat = { addEventListener: (type, handler) => { handlers[type] = handler; } };
+  const list = { scrollTop: 0, scrollHeight: 1000, clientHeight: 400 };
+  let observed;
+  class ResizeObserver {
+    observe(element) { observed = element; }
+    disconnect() { observed = null; }
+  }
+  const chat = {
+    querySelector: () => ({ parentElement: list }),
+    addEventListener: (type, handler) => { (handlers[type] ??= []).push(handler); }
+  };
+  const dispatch = (type, target) => handlers[type].forEach(fn => fn({ type, target }));
   const document = { getElementById: () => chat };
   const caylex = { postMessage: async message => { messages.push({ ...message }); } };
   vm.runInNewContext(html.match(/<script>([\s\S]+?)<\/script>/)[1], {
-    document, window: { webkit: { messageHandlers: { caylex } } }
+    document, ResizeObserver, window: { webkit: { messageHandlers: { caylex } } }
   });
   const target = { matches: () => true, value: 'unsent text' };
-  handlers.focusin({ type: 'focusin', target: { matches: () => false } });
-  handlers.pointerdown({ type: 'pointerdown', target });
+  dispatch('focusin', { matches: () => false });
+  dispatch('pointerdown', target);
   assert.equal(messages.length, 0);
   document.activeElement = target;
-  handlers.focusin({ type: 'focusin', target });
-  handlers.pointerdown({ type: 'pointerdown', target });
+  dispatch('focusin', target);
+  assert.equal(observed, null);
+  list.scrollTop = 600;
+  dispatch('pointerdown', target);
+  assert.equal(observed, list);
+  dispatch('focusout', target);
+  assert.equal(observed, null);
   const expected = { version: 1, event: 'composerFocus' };
   assert.deepEqual(messages, [expected, expected]);
 });

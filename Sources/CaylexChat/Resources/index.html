@@ -19,10 +19,20 @@
     <div id="caylex-chat"></div>
     <script>
       const chat = document.getElementById("caylex-chat");
+      // Keep the last reply above the composer as the keyboard resizes the web view.
+      // Leave readers who scrolled into earlier messages at their chosen position.
+      const followEnd = new ResizeObserver(entries => {
+        for (const { target } of entries) target.scrollTop = target.scrollHeight;
+      });
+      for (const event of ["focusout", "pointerdown", "wheel"]) {
+        chat.addEventListener(event, () => followEnd.disconnect(), true);
+      }
       function composerFocused(event) {
         if (!event.target.matches("form textarea:enabled:not([readonly])")) return;
         // A second tap on a still-focused composer does not generate another focusin.
         if (event.type === "pointerdown" && event.target !== document.activeElement) return;
+        const list = chat.querySelector("[data-agent-message-id]")?.parentElement;
+        if (list && list.scrollHeight - list.clientHeight - list.scrollTop <= 8) followEnd.observe(list);
         window.webkit.messageHandlers.caylex.postMessage({ version: 1, event: "composerFocus" }).catch(() => {});
       }
       chat.addEventListener("focusin", composerFocused);
