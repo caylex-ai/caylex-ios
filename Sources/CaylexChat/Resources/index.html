@@ -9,10 +9,25 @@
       html, body, #caylex-chat { width: 100%; height: 100%; margin: 0; overflow: hidden; }
       #caylex-chat .caylex-widget-root > div { border: 0 !important; border-radius: 0 !important; }
       input, textarea { font-size: 16px !important; }
+      /* Only the toolbar contains both actions. Keep message and voice controls intact. */
+      [data-hide-chat-header] #caylex-chat div:has(> div > button[aria-label="New chat"]):has(button[aria-label="Open agent settings"]) {
+        display: none;
+      }
     </style>
   </head>
   <body>
     <div id="caylex-chat"></div>
+    <script>
+      const chat = document.getElementById("caylex-chat");
+      function composerFocused(event) {
+        if (!event.target.matches("form textarea:enabled:not([readonly])")) return;
+        // A second tap on a still-focused composer does not generate another focusin.
+        if (event.type === "pointerdown" && event.target !== document.activeElement) return;
+        window.webkit.messageHandlers.caylex.postMessage({ version: 1, event: "composerFocus" }).catch(() => {});
+      }
+      chat.addEventListener("focusin", composerFocused);
+      chat.addEventListener("pointerdown", composerFocused);
+    </script>
     <script src="chat-widget.js"></script>
   </body>
 </html>

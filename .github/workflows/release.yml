@@ -54,7 +54,7 @@ jobs:
       - name: Test package and streaming bridge
         run: |
           swift test
-          node --test Tests/JavaScript/native-fetch.test.mjs
+          node --test Tests/JavaScript/*.test.mjs
 
       - name: Generate demo project
         run: |

@@ -93,6 +93,15 @@ as above, leaving the keyboard safe area enabled. For a top bar or bottom dock,
 place the chat in the remaining space in a `VStack(spacing: 0)` and keep its
 default safe-area behavior.
 
+For a resizable sheet, use `controller.onComposerFocus` to select the large
+detent. The callback also fires when a user taps an already focused composer
+and does not require an on-screen keyboard. Keep the same controller and view
+mounted while changing height so typing can continue.
+
+If your host manages conversations, set `configuration.showsWidgetHeader = false`
+to hide the widget's settings, new chat and session drawer toolbar. It is shown
+by default. Provide your own conversation controls when hiding it.
+
 For a card, control its height and outer shape with SwiftUI:
 
 ```swift

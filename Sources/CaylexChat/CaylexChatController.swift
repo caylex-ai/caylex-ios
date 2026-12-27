@@ -26,6 +26,9 @@ public final class CaylexChatController: ObservableObject {
 
     public var refreshToken: (() async throws -> String)?
     public var onError: ((Error) -> Void)?
+    /// Called when the user activates the chat text area, even with a hardware keyboard.
+    /// No draft or keystroke data is passed to the host.
+    public var onComposerFocus: (() -> Void)?
     public var onSessionCreated: ((String) -> Void)?
     public var onSessionChanged: ((CaylexChatSession) -> Void)?
     public var onNavigate: ((URL, String) -> Void)?

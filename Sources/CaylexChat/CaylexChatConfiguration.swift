@@ -54,6 +54,8 @@ public struct CaylexChatConfiguration: Encodable, Equatable, Sendable {
     public var presentation: Presentation = .full
     public var enableCompactMode = false
     public var showToolCallDetails = false
+    /// Hide the web toolbar when the host presents its own conversation controls.
+    public var showsWidgetHeader = true
     public var showServersButton = true
     public var enableExternalSessionSync = true
     public var externalSessionSyncIntervalMs = 5000

@@ -107,10 +107,17 @@ final class JavaScriptBridge: NSObject, ChatCommandBridge, WKNavigationDelegate,
             let config = try JSONSerialization.jsonObject(with: data)
             let clearStorage = clearStorageOnLoad
             clearStorageOnLoad = false
-            webView.callAsyncJavaScript("if (clearStorage) { sessionStorage.clear(); localStorage.clear(); } window.CaylexHTTP.configure(config.apiBaseUrl); window.CaylexNative.configure(config)",
-                arguments: ["config": config, "clearStorage": clearStorage], in: nil, in: .page) { [weak self] result in
-                    if case .failure(let error) = result { self?.controller.failed(error) }
-                }
+            let script = """
+                if (clearStorage) { sessionStorage.clear(); localStorage.clear(); }
+                document.documentElement.toggleAttribute('data-hide-chat-header', !showsHeader);
+                window.CaylexHTTP.configure(config.apiBaseUrl);
+                window.CaylexNative.configure(config);
+                """
+            let arguments: [String: Any] = ["config": config, "clearStorage": clearStorage,
+                                            "showsHeader": configuration.showsWidgetHeader]
+            webView.callAsyncJavaScript(script, arguments: arguments, in: nil, in: .page) { [weak self] result in
+                if case .failure(let error) = result { self?.controller.failed(error) }
+            }
         } catch { controller.failed(error) }
     }
 
@@ -194,6 +201,7 @@ final class JavaScriptBridge: NSObject, ChatCommandBridge, WKNavigationDelegate,
         switch event {
         case "ready": bootTimeout?.cancel(); controller.ready(payload)
         case "error": controller.report(CaylexChatError.bridge(payload["message"] as? String ?? "Chat error"))
+        case "composerFocus": controller.onComposerFocus?()
         case "sessionCreated": if let id = payload["sessionId"] as? String { controller.sessionCreated(id) }
         case "sessionChanged":
             if let id = payload["sessionId"] as? String,

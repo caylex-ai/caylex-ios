@@ -15,7 +15,7 @@ jobs:
       - name: Test package configuration
         run: swift test
       - name: Test streaming HTTP bridge
-        run: node --test Tests/JavaScript/native-fetch.test.mjs
+        run: node --test Tests/JavaScript/*.test.mjs
       - name: Test release guards and verify bundled widget
         run: |
           python3 -m unittest discover -s Tests/Automation
